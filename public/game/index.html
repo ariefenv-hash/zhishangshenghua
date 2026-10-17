@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>纸上几何 · 七巧板创意拼图</title>
+  <meta name="description" content="纸质手感的七巧板创意拼图小游戏: 挑战剪纸图形, 或自由拼贴创作" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='2,30 30,30 16,16' fill='%23c26847'/%3E%3Cpolygon points='2,30 16,16 2,2' fill='%23d3a44a'/%3E%3Crect x='16' y='16' width='11' height='11' transform='rotate(45 21.5 21.5)' fill='%237fa39e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/paper.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ 首页 ============ -->
+    <section class="screen active" id="screen-home" data-screen="home">
+      <div class="home-inner paper-card">
+        <span class="tape red tilt-l"></span>
+        <span class="tape tilt-r"></span>
+        <span class="seal-stamp"><span>纸上几何</span></span>
+        <p class="home-kicker">一 剪 一 拼 · 纸 上 生 花</p>
+        <h1 class="home-title">纸上几何</h1>
+        <p class="home-sub">七巧板创意拼图</p>
+        <div class="home-cat" id="homeCat" aria-hidden="true"></div>
+        <div class="home-stars" id="homeStars">★ 0</div>
+        <div class="home-btns">
+          <button class="paper-btn primary" id="btnChallenge">挑战模式</button>
+          <button class="paper-btn" id="btnFree">自由创作</button>
+        </div>
+        <p class="home-foot">拖动纸片 · 轻点旋转 · 靠近剪影自动吸附</p>
+      </div>
+    </section>
+
+    <!-- ============ 选关 ============ -->
+    <section class="screen" id="screen-levels" data-screen="levels">
+      <header class="topbar">
+        <button class="icon-btn btn-back" aria-label="返回首页">
+          <svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+        </button>
+        <div class="tb-title"><b>剪纸图样</b><i>挑一张图样, 把七块纸片拼回原样</i></div>
+        <span class="hud gold" id="hudStarsLevels">★ 0</span>
+      </header>
+      <div class="levels-scroll">
+        <div class="level-grid" id="levelGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 挑战棋盘 ============ -->
+    <section class="screen" id="screen-game" data-screen="game">
+      <header class="topbar">
+        <button class="icon-btn" id="btnBackLevels" aria-label="返回选关">
+          <svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+        </button>
+        <div class="tb-title">
+          <b id="gameTitle">第 1 关</b>
+          <i id="gameSub">把散落的纸片拼成剪影</i>
+        </div>
+        <span class="hud" id="hudProgress">0 / 7</span>
+        <span class="hud gold" id="hudStars">★ 0</span>
+        <button class="icon-btn btn-sound" aria-label="声音开关">
+          <svg viewBox="0 0 24 24" class="ic-on"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15.5 9c1 1 1.6 2 1.6 3s-.6 2-1.6 3"/><path d="M18 6.5c1.8 1.5 2.8 3.4 2.8 5.5s-1 4-2.8 5.5"/></svg>
+        </button>
+      </header>
+
+      <div class="board-host" id="boardHost"></div>
+      <p class="key-tips">拖动移动 · 双击旋转 45° · Q/E 旋转 · F 翻面 · 靠近正确位置会自动吸附</p>
+
+      <footer class="controls">
+        <button class="icon-btn" id="btnRotL" aria-label="逆时针旋转">
+          <svg viewBox="0 0 24 24"><path d="M7.5 5.6A7.3 7.3 0 1 1 4.7 12"/><path d="M7.5 2.2v3.6H3.9"/></svg>
+        </button>
+        <button class="icon-btn" id="btnRotR" aria-label="顺时针旋转">
+          <svg viewBox="0 0 24 24"><path d="M16.5 5.6A7.3 7.3 0 1 0 19.3 12"/><path d="M16.5 2.2v3.6h3.6"/></svg>
+        </button>
+        <button class="icon-btn accent" id="btnFlip" aria-label="翻面">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9.5 7 4 12l5.5 5V7Z"/><path d="M14.5 7 20 12l-5.5 5V7Z" fill="currentColor" fill-opacity=".18"/></svg>
+        </button>
+        <button class="icon-btn accent" id="btnHint" aria-label="提示">
+          <svg viewBox="0 0 24 24"><path d="M9.5 18h5"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.8.6 1 1.3 1 2.1h5c0-.8.2-1.5 1-2.1A6 6 0 0 0 12 3Z"/></svg>
+        </button>
+        <span class="free-divider"></span>
+        <button class="icon-btn" id="btnRestart" aria-label="重新开始">
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.9-6.2"/><path d="M17.3 2.6 17.5 6l-3.4.3"/></svg>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ============ 自由创作 ============ -->
+    <section class="screen" id="screen-free" data-screen="free">
+      <header class="topbar">
+        <button class="icon-btn btn-back" aria-label="返回首页">
+          <svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+        </button>
+        <div class="tb-title"><b>自由创作</b><i>取纸片 · 随心拼贴 · 保存你的画</i></div>
+        <span class="hud" id="freeCount">0 / 60</span>
+        <button class="icon-btn btn-sound" aria-label="声音开关">
+          <svg viewBox="0 0 24 24" class="ic-on"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15.5 9c1 1 1.6 2 1.6 3s-.6 2-1.6 3"/><path d="M18 6.5c1.8 1.5 2.8 3.4 2.8 5.5s-1 4-2.8 5.5"/></svg>
+        </button>
+      </header>
+
+      <div class="board-host" id="freeHost"></div>
+
+      <footer class="free-bar">
+        <div class="free-row" id="freePalette"></div>
+        <div class="free-row">
+          <span id="freeColors" style="display:flex;gap:7px;"></span>
+          <span class="free-divider"></span>
+          <button class="icon-btn" id="btnFreeRotL" aria-label="逆时针旋转">
+            <svg viewBox="0 0 24 24"><path d="M7.5 5.6A7.3 7.3 0 1 1 4.7 12"/><path d="M7.5 2.2v3.6H3.9"/></svg>
+          </button>
+          <button class="icon-btn" id="btnFreeRotR" aria-label="顺时针旋转">
+            <svg viewBox="0 0 24 24"><path d="M16.5 5.6A7.3 7.3 0 1 0 19.3 12"/><path d="M16.5 2.2v3.6h3.6"/></svg>
+          </button>
+          <button class="icon-btn" id="btnFreeFlip" aria-label="翻面">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9.5 7 4 12l5.5 5V7Z"/><path d="M14.5 7 20 12l-5.5 5V7Z" fill="currentColor" fill-opacity=".18"/></svg>
+          </button>
+          <button class="icon-btn" id="btnFreeDelete" aria-label="删除选中">
+            <svg viewBox="0 0 24 24"><path d="M4.5 6.5h15"/><path d="M9 6.5V4.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7"/><path d="M6.5 6.5 7.4 19c.1.9.8 1.5 1.7 1.5h5.8c.9 0 1.6-.6 1.7-1.5l.9-12.5"/></svg>
+          </button>
+          <button class="icon-btn" id="btnFreeClear" aria-label="清空画布">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>
+          </button>
+          <span class="free-divider"></span>
+          <button class="icon-btn accent" id="btnFreeExport" aria-label="保存为图片">
+            <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ============ 弹窗: 胜利 ============ -->
+    <div class="dialog-mask" id="dialogWin">
+      <div class="dialog-paper paper-card">
+        <span class="tape"></span>
+        <h3>拼好啦</h3>
+        <div class="win-stars" id="winStars"></div>
+        <p id="winText">完成!</p>
+        <div class="dialog-actions">
+          <button class="paper-btn primary ghost" id="btnNext">下一关</button>
+          <button class="paper-btn ghost" id="btnReplay">再玩一次</button>
+          <button class="paper-btn ghost" id="btnToLevels">回图样页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗: 重开确认 ============ -->
+    <div class="dialog-mask" id="dialogReset">
+      <div class="dialog-paper paper-card">
+        <span class="tape red"></span>
+        <h3>重新开始?</h3>
+        <p>这一关的进度会被打乱重来</p>
+        <div class="dialog-actions">
+          <button class="paper-btn primary ghost" id="btnResetYes">重新开始</button>
+          <button class="paper-btn ghost" id="btnResetNo">先不了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 弹窗: 清空确认 ============ -->
+    <div class="dialog-mask" id="dialogClear">
+      <div class="dialog-paper paper-card">
+        <span class="tape red"></span>
+        <h3>清空画布?</h3>
+        <p>所有纸片都会被收走, 无法撤销</p>
+        <div class="dialog-actions">
+          <button class="paper-btn primary ghost" id="btnClearYes">清空</button>
+          <button class="paper-btn ghost" id="btnClearNo">先不了</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status"></div>
+  </div>
+
+  <script src="js/pieces.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/freecreate.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

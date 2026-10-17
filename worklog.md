@@ -1,0 +1,36 @@
+# Worklog
+
+---
+Task ID: 1
+Agent: Super Z (main agent)
+Task: 做一个几何创意小游戏, 网页多文件, 纸质感主题
+
+Work Log:
+- 任务分类: Type 3 交互式网页开发; 加载 fullstack-dev 技能并初始化 Next.js 16 沙箱环境
+- 游戏方案定为《纸上几何》七巧板创意拼图: 纸质手感的拖拽拼图 + 自由创作
+- 用 Python 脚本 (scripts/verify_levels.py) 严格校验手工推导的 8 个七巧板关卡:
+  形状边长/角度匹配、两两无重叠(线段相交+网格采样双检)、总面积=16、连通性
+- 修复数学坐标系(y向上)与 SVG(y向下)不一致问题: scripts/flip_levels.py 对全部关卡做 y 镜像,
+  校验器改为直接解析 public/game/js/levels.js (单一数据源)
+- 搭建纯原生多文件结构 public/game/: index.html + css/×4 (base/paper/screens/game) + js/×8
+  (pieces 几何/levels 关卡/audio 音效/storage 进度/fx 特效/board 挑战引擎/freecreate 自由模式/main 调度)
+- 核心玩法: 指针拖拽、45° 八向旋转、平行四边形翻面、质心距离 + 多边形 IoU 吸附判定、
+  同类型多目标匹配(2 大三角/2 小三角各有所属目标, 占用标记防重叠吸附)
+- 纸质感视觉: feTurbulence 内联噪声纸纹、纸片投影/锁定浅影、和纸胶带、撕纸圆角、
+  红印章、Ma Shan Zheng 书法字体(KaiTi 兜底)、Web Audio 合成音效(取放/旋转/翻面/吸附/胜利)
+- 挑战模式: 8 关解锁链、星级(提示扣星)、进度 localStorage、胜利彩纸屑+结算弹窗
+- 自由创作: 无限取纸片(上限60)、10 色色盘、旋转/翻面/删除/清空、SVG→Canvas 导出 PNG
+- Agent Browser 端到端自验证中发现并修复:
+  1) 首页/选关等 CSS 使用 #id 选择器但 HTML 缺 id → 补齐
+  2) 多个 SVG defs 重复 ID 导致 filter url() 跨 SVG 引用失效、拼板整体不渲染
+     → buildDefs 增加 ns 命名空间前缀(bd/fc/hc), 引用对象化传递
+  3) 窄关卡托盘放不下大拼板 → viewBox 最小宽度 12.6 并水平居中剪影
+- 实测: 真实鼠标拖拽吸附成功(1/7), 合成指针事件完成整关(7/7, 含 rot180/270 与翻面),
+  胜利三星结算、下一关流转、自由创作取片/换色/导出、390×844 移动端响应式均通过
+- bun run lint 零错误; dev.log 无运行时错误(/ 307 → /game/index.html 正常)
+- 源码打包: download/纸上几何-游戏源码.zip (16 files, ~75KB)
+
+Stage Summary:
+- 交付: 多文件纯原生网页游戏 public/game/ (index.html + 4 css + 8 js), 根路由 307 跳转进入
+- 8 个关卡全部通过几何校验且经过真实浏览器交互验证; 音效/动画/存档/导出功能完整
+- 关键技术决策: SVG defs 命名空间隔离、IoU 网格采样判定、关卡数据单一来源化

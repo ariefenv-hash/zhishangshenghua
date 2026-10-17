@@ -1,0 +1,126 @@
+/* ============================================================
+ * game.css — 挑战棋盘 / 自由创作 / 拼板动画
+ * ============================================================ */
+
+/* ---------- 拼板通用 ---------- */
+.piece-wrap {
+  transform-box: fill-box; transform-origin: center;
+  animation: piecePop .38s cubic-bezier(.2, .8, .3, 1.3) both;
+  cursor: grab;
+}
+@keyframes piecePop {
+  from { opacity: 0; transform: scale(0.55); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.piece-wrap.lifted { cursor: grabbing; }
+
+.piece-wrap.settled { animation: settle .34s ease both; cursor: default; }
+@keyframes settle {
+  0%  { transform: scale(1.08); }
+  55% { transform: scale(0.985); }
+  100%{ transform: scale(1); }
+}
+
+.piece-wrap.shake { animation: shakeX .32s ease both; }
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-0.14px); }
+  50% { transform: translateX(0.14px); }
+  75% { transform: translateX(-0.08px); }
+}
+.piece-wrap.wiggle { animation: wiggleR .4s ease both; }
+@keyframes wiggleR {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-4deg); }
+  65% { transform: rotate(3deg); }
+}
+
+.piece { transition: opacity .2s; }
+.pieces .piece-wrap:hover .piece polygon:first-child { }
+
+/* 提示虚线的呼吸 */
+.hint-outline { animation: hintBreath 1.6s ease-in-out infinite; }
+@keyframes hintBreath {
+  0%, 100% { stroke-opacity: 0.65; }
+  50% { stroke-opacity: 1; }
+}
+
+/* ---------- 挑战页操作提示条 ---------- */
+.key-tips {
+  text-align: center;
+  font-size: 11.5px; color: #a08d6a; letter-spacing: 1px;
+  padding: 0 12px 6px;
+}
+
+/* ---------- 自由创作底栏 ---------- */
+.free-bar {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(240, 228, 200, 0.96), rgba(240, 228, 200, 0.8));
+  box-shadow: 0 -1px 0 var(--line);
+  position: relative; z-index: 5;
+}
+.free-bar::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: var(--noise); pointer-events: none;
+}
+.free-bar > * { position: relative; }
+
+.free-row { display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: nowrap; overflow-x: auto; padding: 2px; }
+.free-row::-webkit-scrollbar { height: 0; }
+
+.piece-chip {
+  width: 48px; height: 44px; min-width: 48px;
+  border: 1px solid var(--line);
+  border-radius: 9px 11px 9px 12px;
+  background: rgba(255, 253, 244, 0.85);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .12s ease;
+  touch-action: manipulation;
+}
+.piece-chip:hover { transform: translateY(-2px); }
+.piece-chip:active { transform: scale(0.92); }
+.piece-chip svg { width: 34px; height: 30px; }
+
+.swatch {
+  width: 27px; height: 27px; min-width: 27px;
+  border-radius: 50% 45% 50% 48%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 3px rgba(96, 78, 48, 0.35);
+  cursor: pointer;
+  transition: transform .12s ease;
+  touch-action: manipulation;
+}
+.swatch:hover { transform: scale(1.12); }
+.swatch.active {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+  transform: scale(1.1);
+}
+
+.free-divider { width: 1px; height: 30px; background: var(--line); min-width: 1px; }
+
+.free-count {
+  font-size: 12px; color: var(--ink-soft);
+  background: rgba(255, 253, 244, 0.8);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 10px; white-space: nowrap;
+}
+
+/* ---------- 窄屏适配 ---------- */
+@media (max-width: 560px) {
+  .topbar .tb-title b { font-size: 17px; }
+  .icon-btn { width: 42px; height: 42px; min-width: 42px; }
+  .hud { font-size: 12.5px; padding: 3px 9px; }
+  .level-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px 12px; }
+  .home-btns .paper-btn { min-width: 128px; font-size: 18px; }
+  #toast { bottom: 130px; }
+}
+
+/* ---------- 横屏矮屏 ---------- */
+@media (max-height: 480px) {
+  .home-title { font-size: 40px; }
+  .home-cat { width: 200px; }
+}

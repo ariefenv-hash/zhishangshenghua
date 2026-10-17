@@ -1,0 +1,172 @@
+/* ============================================================
+ * paper.css — 纸质构件: 按钮 / 纸板 / 胶带 / 弹窗 / 提示
+ * ============================================================ */
+
+/* ---------- 纸质按钮 ---------- */
+.paper-btn {
+  font-family: var(--font-display);
+  font-size: 18px; letter-spacing: 3px;
+  color: var(--ink);
+  background:
+    var(--noise),
+    linear-gradient(180deg, #fdf8ea, #f3e9d2);
+  border: 1px solid var(--line);
+  border-radius: 10px 14px 11px 15px;
+  padding: 12px 26px;
+  cursor: pointer;
+  box-shadow:
+    0 3px 0 rgba(140, 116, 76, 0.28),
+    0 8px 18px rgba(96, 78, 48, 0.16);
+  transition: transform .12s ease, box-shadow .12s ease;
+  touch-action: manipulation;
+}
+.paper-btn:hover { transform: translateY(-1px) rotate(-0.4deg); }
+.paper-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(140, 116, 76, 0.28);
+}
+.paper-btn.primary {
+  color: #fff8ec;
+  background:
+    var(--noise),
+    linear-gradient(180deg, #c2604a, #a84a35);
+  border-color: #93402d;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+.paper-btn.ghost { font-size: 15px; padding: 9px 18px; letter-spacing: 2px; }
+
+/* ---------- 图标圆按钮 ---------- */
+.icon-btn {
+  width: 46px; height: 46px; min-width: 46px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px 14px 12px 15px;
+  border: 1px solid var(--line);
+  background: var(--noise), linear-gradient(180deg, #fdf8ea, #f1e6cd);
+  color: var(--ink-soft);
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(140, 116, 76, 0.25);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .2s;
+  touch-action: manipulation;
+}
+.icon-btn:active { transform: translateY(2px); box-shadow: none; }
+.icon-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .accent { color: var(--seal); }
+.icon-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ---------- 纸板卡片 ---------- */
+.paper-card {
+  background:
+    var(--noise),
+    linear-gradient(175deg, #fbf5e6 0%, #f4ead2 100%);
+  border: 1px solid var(--line);
+  border-radius: 6px 14px 8px 16px;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.55) inset,
+    0 10px 26px rgba(96, 78, 48, 0.18);
+  position: relative;
+}
+
+/* ---------- 和纸胶带 ---------- */
+.tape {
+  position: absolute;
+  width: 84px; height: 26px;
+  background:
+    repeating-linear-gradient(45deg,
+      rgba(180, 205, 190, 0.5) 0 6px,
+      rgba(180, 205, 190, 0.28) 6px 12px),
+    linear-gradient(180deg, rgba(214, 232, 220, 0.85), rgba(196, 220, 205, 0.8));
+  left: 50%; top: -13px;
+  transform: translateX(-50%) rotate(-3deg);
+  box-shadow: 0 2px 5px rgba(96, 78, 48, 0.18);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.tape.red {
+  background:
+    repeating-linear-gradient(45deg,
+      rgba(233, 176, 158, 0.5) 0 6px,
+      rgba(233, 176, 158, 0.28) 6px 12px),
+    linear-gradient(180deg, rgba(240, 205, 192, 0.85), rgba(230, 186, 172, 0.8));
+}
+.tape.tilt-l { transform: translateX(-84%) rotate(-7deg); }
+.tape.tilt-r { transform: translateX(-16%) rotate(5deg); }
+
+/* ---------- 弹窗 ---------- */
+.dialog-mask {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(58, 48, 32, 0.42);
+  backdrop-filter: blur(2px);
+  padding: 20px;
+}
+.dialog-mask.open { display: flex; animation: fadeIn .2s ease; }
+.dialog-paper {
+  width: min(400px, 92vw);
+  padding: 30px 24px 22px;
+  text-align: center;
+  animation: paperPop .3s cubic-bezier(.2, .9, .3, 1.25) both;
+}
+@keyframes paperPop {
+  from { opacity: 0; transform: scale(.82) rotate(-2deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } }
+
+.dialog-paper h3 {
+  font-family: var(--font-display);
+  font-weight: 400; font-size: 26px; letter-spacing: 4px;
+  margin-bottom: 10px;
+}
+.dialog-paper p {
+  font-size: 15px; color: var(--ink-soft); line-height: 1.7;
+  margin-bottom: 18px;
+}
+.dialog-actions {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+
+.win-stars { font-size: 40px; letter-spacing: 8px; margin: 4px 0 10px; }
+.win-stars .star { color: #d8cbaa; text-shadow: none; }
+.win-stars .star.on {
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(140, 100, 30, 0.25);
+  animation: starPop .45s cubic-bezier(.2, .9, .3, 1.4) both;
+}
+.win-stars .star:nth-child(2).on { animation-delay: .12s; }
+.win-stars .star:nth-child(3).on { animation-delay: .24s; }
+@keyframes starPop {
+  from { transform: scale(0) rotate(-30deg); }
+  to   { transform: scale(1) rotate(0); }
+}
+
+/* ---------- 轻提示 ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: 96px; z-index: 80;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(74, 64, 52, 0.92);
+  color: #f7efdc;
+  font-size: 14px; letter-spacing: 1px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- 彩纸屑 ---------- */
+.confetti-layer {
+  position: fixed; inset: 0; z-index: 90;
+  pointer-events: none; overflow: hidden;
+}
+.confetti-layer span {
+  position: absolute; top: -24px;
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(96, 78, 48, 0.25);
+  animation-name: scrapFall;
+  animation-timing-function: cubic-bezier(.3, .4, .6, 1);
+  animation-fill-mode: both;
+}
+@keyframes scrapFall {
+  0%   { transform: translate(0, -4vh) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--drift, 0px), 108vh) rotate(var(--spin, 360deg)); opacity: .85; }
+}
