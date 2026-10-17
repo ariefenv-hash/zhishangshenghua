@@ -85,3 +85,21 @@ Stage Summary:
 - 项目已成功推送至 https://github.com/ariefenv-hash/zhishangshenghua (main 分支)
 - 含完整游戏源码 public/game/ (index.html + 4 css + 8 js, 19 关), 源码 zip 及 README
 - 安全: 令牌仅一次性内联使用, 未写入任何本地配置; 建议用户用后及时吊销临时令牌
+
+---
+Task ID: 4
+Agent: Super Z (main agent)
+Task: 配置 GitHub Pages 在线访问（吊销令牌前的最后一步）
+
+Work Log:
+- 检查游戏资源路径: 全部相对路径(css/js), 无 fetch/绝对引用, 适合 Pages 子路径部署
+- API 启用 Pages: POST /pages {"build_type":"workflow"} → 201, html_url 确认
+- 新增 .github/workflows/deploy-pages.yml: checkout→configure-pages→upload-pages-artifact(public/game)→deploy-pages
+- 提交 0315b41; 首次推送遇 GnuTLS TLS 波动, 重试 1 次成功 (15ef738..0315b41)
+- Actions 工作流 "Deploy game to GitHub Pages" 运行 conclusion=success
+- 线上验证: 站点根返回游戏 HTML; css/game.css、js/levels.js、js/main.js 均 200
+
+Stage Summary:
+- 在线地址: https://ariefenv-hash.github.io/zhishangshenghua/ (游戏为站点根, 直接可玩)
+- 后续 push main 自动重新部署 (工作流内用 GITHUB_TOKEN, 无需 PAT)
+- 用户现可安全吊销临时令牌; 本地 remote 为干净 URL, 吊销后推拉需换 SSH 或新令牌
