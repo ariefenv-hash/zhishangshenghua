@@ -188,10 +188,35 @@
   }
 
   /* ---------- 启动 ---------- */
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    const secure = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (!secure) return;
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+
+  function adaptTips() {
+    const tip = document.querySelector('.key-tips');
+    if (!tip) return;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (coarse) {
+      tip.textContent = '拖动移动 · 双击纸片旋转 · 底部按钮翻面 · 靠近剪影自动吸附';
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     syncSoundBtns();
     buildHomeCat();
     bindUI();
+    adaptTips();
+    registerSW();
     show('home');
+  });
+
+  /* 从后台切回时恢复音频上下文(iOS 会挂起) */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) Sound.unlock();
   });
 })();

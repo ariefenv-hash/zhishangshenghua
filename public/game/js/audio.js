@@ -59,6 +59,12 @@ const Sound = (() => {
     setMuted(m) { muted = m; },
     isMuted() { return muted; },
     unlock() { ensure(); },
+    /* 触觉反馈(与声音开关联动): navigator.vibrate 支持时轻微震动 */
+    tap(pattern) {
+      try {
+        if (!muted && navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    },
     /* 拿起纸片: 轻微纸张摩擦 */
     pick()   { playNoise(0.09, 1600, 0.9, 0.10); },
     /* 放下: 更闷的纸声 */

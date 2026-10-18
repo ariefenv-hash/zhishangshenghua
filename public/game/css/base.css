@@ -34,6 +34,7 @@ body {
     radial-gradient(120% 90% at 50% 0%, rgba(255, 252, 240, 0.55), rgba(255, 252, 240, 0) 60%),
     radial-gradient(90% 70% at 50% 110%, rgba(120, 96, 60, 0.16), rgba(120, 96, 60, 0) 55%);
   overflow: hidden;
+  overscroll-behavior: none; /* 防止拖拽到边缘触发下拉刷新/回弹 */
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
@@ -124,4 +125,18 @@ body {
   filter: drop-shadow(0 10px 24px rgba(96, 78, 48, 0.18));
   border-radius: 10px;
 }
+/* 拖拽中: 换轻量投影(模糊半径减半, 避免每帧重算大半径模糊); 松手恢复 */
+.board-svg.dragging { filter: drop-shadow(0 5px 11px rgba(96, 78, 48, 0.13)); }
 .board-paper { fill: #faf4e4; stroke: #e2d4b2; stroke-width: 0.05; }
+
+/* ---------- 减少动态偏好: 关闭装饰动画(无障碍 + 低端机省电) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .piece-wrap,
+  .fly-piece,
+  .confetti-layer span,
+  .win-stars .star.on,
+  .hint-outline {
+    animation: none !important;
+  }
+}

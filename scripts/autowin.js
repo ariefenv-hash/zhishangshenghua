@@ -64,8 +64,8 @@
     if (k >= tList.length) { log.push(type + ':目标耗尽'); missed++; continue; }
     nextFree[type] = k + 1;
     const [tx, ty] = tList[k];
-    const freePolys = LEVELS[idx].pieces.filter(([t]) => t === type).filter((_, i) => !kUsed.has(i));
-    const tPoly = freePolys[0][1];
+    /* 修正: 取目标 k 自己的多边形(同型多目标朝向可能不同, 不能取 freePolys[0]) */
+    const tPoly = LEVELS[idx].pieces.filter(([t]) => t === type)[k][1];
     const best = bestTransform(type, tPoly);
 
     const [cx1, cy1] = clientOf(px, py);

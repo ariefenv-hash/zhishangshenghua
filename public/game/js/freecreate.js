@@ -105,32 +105,90 @@ const Free = (() => {
     updateCounter();
   }
 
-  /* ---------- 拖拽 ---------- */
+  /* ---------- 拖拽(rAF 合帧 + 缓存逆矩阵; 双击轻点旋转) ---------- */
+  let dragRaf = 0;
+  let lastTap = { t: 0, piece: null, x: 0, y: 0 };
+
   function onDown(ev, rec) {
     ev.preventDefault();
     Sound.unlock();
     select(rec);
-    const [sx, sy] = clientToSvg(svg, ev.clientX, ev.clientY);
-    drag = { piece: rec, dx: sx - rec.x, dy: sy - rec.y, id: ev.pointerId };
+
+    const ctm = svg.getScreenCTM();
+    const ctmInv = ctm ? ctm.inverse() : null;
+    let sx, sy;
+    if (ctmInv) {
+      const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctmInv);
+      sx = pt.x; sy = pt.y;
+    } else {
+      [sx, sy] = clientToSvg(svg, ev.clientX, ev.clientY);
+    }
+    drag = {
+      piece: rec, id: ev.pointerId,
+      dx: sx - rec.x, dy: sy - rec.y,
+      ctmInv, px: ev.clientX, py: ev.clientY,
+      moved: false, downT: performance.now(),
+    };
     gPieces.appendChild(rec.wrap);
+    svg.classList.add('dragging');
     Sound.pick();
+    Sound.tap(6);
     try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {}
   }
-  function onMove(ev) {
-    if (!drag || ev.pointerId !== drag.id) return;
-    const [sx, sy] = clientToSvg(svg, ev.clientX, ev.clientY);
-    const p = drag.piece;
-    p.x = Math.max(VB.x + 0.4, Math.min(VB.x + VB.w - 0.4, sx - drag.dx));
-    p.y = Math.max(VB.y + 0.4, Math.min(VB.y + VB.h - 0.4, sy - drag.dy));
+
+  function applyDragPosition() {
+    const d = drag;
+    if (!d) return;
+    const p = d.piece;
+    let sx, sy;
+    if (d.ctmInv) {
+      const pt = new DOMPoint(d.px, d.py).matrixTransform(d.ctmInv);
+      sx = pt.x; sy = pt.y;
+    } else {
+      [sx, sy] = clientToSvg(svg, d.px, d.py);
+    }
+    p.x = Math.max(VB.x + 0.4, Math.min(VB.x + VB.w - 0.4, sx - d.dx));
+    p.y = Math.max(VB.y + 0.4, Math.min(VB.y + VB.h - 0.4, sy - d.dy));
     p.main.parentElement.setAttribute('transform', pieceTransformAttr(p));
   }
+
+  function onMove(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    drag.px = ev.clientX; drag.py = ev.clientY;
+    drag.moved = true;
+    if (!dragRaf) dragRaf = requestAnimationFrame(flushDragFrame);
+  }
+  function flushDragFrame() {
+    dragRaf = 0;
+    if (drag) applyDragPosition();
+  }
   function onUp(ev) {
-    if (!drag) return;
+    if (!drag || ev.pointerId !== drag.id) return;
+    const p = drag.piece;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+    const isTap = !drag.moved && (performance.now() - drag.downT) < 300;
+    applyDragPosition();
     drag = null;
+    svg.classList.remove('dragging');
+    if (isTap) {
+      const now = performance.now();
+      const near = Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 26;
+      if (lastTap.piece === p && now - lastTap.t < 400 && near) {
+        p.rot = (p.rot + 1) % 8;
+        p.main.parentElement.setAttribute('transform', pieceTransformAttr(p));
+        Sound.rotate();
+        Sound.tap(6);
+        lastTap = { t: 0, piece: null, x: 0, y: 0 };
+      } else {
+        lastTap = { t: now, piece: p, x: ev.clientX, y: ev.clientY };
+      }
+    } else {
+      lastTap = { t: 0, piece: null, x: 0, y: 0 };
+    }
     Sound.drop();
   }
   function bindEvents() {
-    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointermove', onMove, { passive: true });
     svg.addEventListener('pointerup', onUp);
     svg.addEventListener('pointercancel', onUp);
     svg.addEventListener('contextmenu', e => e.preventDefault());
@@ -164,6 +222,7 @@ const Free = (() => {
     selected.rot = (selected.rot + (dir > 0 ? 1 : 7)) % 8;
     selected.main.parentElement.setAttribute('transform', pieceTransformAttr(selected));
     Sound.rotate();
+    Sound.tap(6);
   }
   function flip() {
     if (!selected) { freeToast('先点选一块纸片'); return; }

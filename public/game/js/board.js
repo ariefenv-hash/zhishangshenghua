@@ -141,7 +141,10 @@ const Board = (() => {
     });
   }
 
-  /* ---------- 交互 ---------- */
+  /* ---------- 交互(拖拽: rAF 合帧 + 缓存逆矩阵; 双击轻点旋转) ---------- */
+  let dragRaf = 0;         // 待写入 DOM 的拖拽帧
+  let lastTap = { t: 0, piece: null, x: 0, y: 0 };
+
   function onPieceDown(ev, rec) {
     if (!active) return;
     ev.preventDefault();
@@ -154,33 +157,87 @@ const Board = (() => {
       return;
     }
     select(rec);
-    const [sx, sy] = clientToSvg(svg, ev.clientX, ev.clientY);
-    drag = { piece: rec, dx: sx - rec.x, dy: sy - rec.y, id: ev.pointerId };
+
+    const ctm = svg.getScreenCTM();
+    const ctmInv = ctm ? ctm.inverse() : null;
+    let sx, sy;
+    if (ctmInv) {
+      const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctmInv);
+      sx = pt.x; sy = pt.y;
+    } else {
+      [sx, sy] = clientToSvg(svg, ev.clientX, ev.clientY);
+    }
+    drag = {
+      piece: rec, id: ev.pointerId,
+      dx: sx - rec.x, dy: sy - rec.y,   // 指针与纸片质心的偏移(保持不跳变)
+      ctmInv, px: ev.clientX, py: ev.clientY,
+      moved: false, downT: performance.now(),
+    };
     Sound.pick();
+    Sound.tap(6);
     gPieces.appendChild(rec.wrap); // 置顶
+    svg.classList.add('dragging'); // 拖拽中: 整板换轻量投影
     try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {}
+  }
+
+  function applyDragPosition() {
+    const d = drag;
+    if (!d) return;
+    const p = d.piece;
+    let sx = 0, sy = 0;
+    if (d.ctmInv) {
+      const pt = new DOMPoint(d.px, d.py).matrixTransform(d.ctmInv);
+      sx = pt.x; sy = pt.y;
+    } else {
+      [sx, sy] = clientToSvg(svg, d.px, d.py);
+    }
+    p.x = clamp(sx - d.dx, vb.x + 0.4, vb.x + vb.w - 0.4);
+    p.y = clamp(sy - d.dy, vb.y + 0.4, vb.y + vb.h - 0.4);
+    p.main.parentElement.setAttribute('transform', pieceTransformAttr(p));
   }
 
   function onPointerMove(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    const [sx, sy] = clientToSvg(svg, ev.clientX, ev.clientY);
-    const p = drag.piece;
-    p.x = clamp(sx - drag.dx, vb.x + 0.4, vb.x + vb.w - 0.4);
-    p.y = clamp(sy - drag.dy, vb.y + 0.4, vb.y + vb.h - 0.4);
-    p.main.parentElement.setAttribute('transform', pieceTransformAttr(p));
+    drag.px = ev.clientX; drag.py = ev.clientY;
     drag.moved = true;
+    if (!dragRaf) dragRaf = requestAnimationFrame(flushDragFrame);
+  }
+
+  function flushDragFrame() {
+    dragRaf = 0;
+    if (drag) applyDragPosition();
   }
 
   function onPointerUp(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
     const p = drag.piece;
+    if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+    /* 轻点(无移动且时长短)双击检测: 第二次轻点 → 顺时针旋转 45° */
+    const isTap = !drag.moved && (performance.now() - drag.downT) < 300;
+    applyDragPosition();       // 合成事件/快速松手: 用最后一次 move 位置落定后再判定吸附
     drag = null;
+    svg.classList.remove('dragging');
+    if (isTap) {
+      const now = performance.now();
+      const near = Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 26;
+      if (lastTap.piece === p && now - lastTap.t < 400 && near) {
+        p.rot = (p.rot + 1) % 8;
+        p.main.parentElement.setAttribute('transform', pieceTransformAttr(p));
+        Sound.rotate();
+        Sound.tap(6);
+        lastTap = { t: 0, piece: null, x: 0, y: 0 };
+      } else {
+        lastTap = { t: now, piece: p, x: ev.clientX, y: ev.clientY };
+      }
+    } else {
+      lastTap = { t: 0, piece: null, x: 0, y: 0 };   // 拖拽打断连击
+    }
     Sound.drop();
     trySnap(p);
   }
 
   function bindEvents() {
-    svg.addEventListener('pointermove', onPointerMove);
+    svg.addEventListener('pointermove', onPointerMove, { passive: true });
     svg.addEventListener('pointerup', onPointerUp);
     svg.addEventListener('pointercancel', onPointerUp);
     svg.addEventListener('contextmenu', e => e.preventDefault());
@@ -237,6 +294,7 @@ const Board = (() => {
         p.wrap.classList.add('settled');
         p.main.setAttribute('pointer-events', 'none');
         Sound.snap();
+        Sound.tap(14);
         updateHUD();
         if (pieces.every(q => q.locked)) onWin();
         return;
@@ -248,6 +306,7 @@ const Board = (() => {
       void p.wrap.getBoundingClientRect();
       p.wrap.classList.add('shake');
       Sound.deny();
+      Sound.tap(28);
     }
   }
 
@@ -258,6 +317,7 @@ const Board = (() => {
     selected.rot = (selected.rot + (dir > 0 ? 1 : 7)) % 8;
     selected.main.parentElement.setAttribute('transform', pieceTransformAttr(selected));
     Sound.rotate();
+    Sound.tap(6);
   }
 
   function flipSel() {
@@ -298,7 +358,8 @@ const Board = (() => {
     deselect();
     const stars = Math.max(1, 3 - hintsUsed);
     Sound.win();
-    setTimeout(() => FX.confetti(90), 250);
+    Sound.tap([18, 50, 18, 50, 40]);
+    setTimeout(() => FX.confetti(), 250);
     setTimeout(() => {
       const first = Store.saveStars(level.id, stars);
       showWinDialog(stars, first);

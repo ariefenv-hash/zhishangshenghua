@@ -36,7 +36,6 @@
 }
 
 .piece { transition: opacity .2s; }
-.pieces .piece-wrap:hover .piece polygon:first-child { }
 
 /* 提示虚线的呼吸 */
 .hint-outline { animation: hintBreath 1.6s ease-in-out infinite; }
@@ -117,6 +116,10 @@
   .level-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px 12px; }
   .home-btns .paper-btn { min-width: 128px; font-size: 18px; }
   #toast { bottom: 130px; }
+  /* 触屏热区加大: 色盘与纸片芯片 */
+  .swatch { width: 32px; height: 32px; min-width: 32px; }
+  .piece-chip { width: 52px; height: 48px; min-width: 52px; }
+  .free-row { gap: 9px; }
 }
 
 /* ---------- 横屏矮屏 ---------- */
