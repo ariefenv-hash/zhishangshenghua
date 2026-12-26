@@ -58,10 +58,12 @@ vite build                      46 modules / 274.89 kB JS + 14.64 kB CSS
 
 覆盖：4 屏结构、首页猫咪 7 块与 `hc` defs、19 关网格与 133 个缩略多边形、解锁判定、棋盘 7 拼板 / 14 剪影 / 7 提示虚线、选中置顶后的旋转与翻面 transform、提示层、重开弹窗、键盘、自由创作 5 chip / 10 色 / 取片 / 换色 / 删除 / 清空 / 导出 PNG 下载事件、声音开关、manifest 与 sw.js 200、SW 已注册、375/768/1440 三视口零溢出、pageerror 0、同源请求失败 0、HTTP≥400 0。
 
+补充一轮深度核查（见 `docs/AUDIT.md`）：真浏览器完整通关第 1 关（7 块真实 pointer 拖拽 → 吸附 → 3 星 → 解锁 → reload 持久化）、SW 断网 reload 离线可玩、`base: './'` 子路径部署、原版 12 项 computed/DOM 同口径对照、7 档视口零溢出，**46/46**。
+
 断言里 5 个初版「失败」经核查均为断言口径错误（原版就是 19 关、选中块会 `appendChild` 置顶、`clearAll` 删的是内层 `g.piece` 而非 `piece-wrap`），已按原版语义修正，未改实现以迎合断言。
 
 ## 6. 留口
 
 - 浏览器覆盖为桌面 Chrome 153；iOS Safari / Firefox 真内核、真机 DPR>2、触屏 `pointercancel` 频率未实测。
 - Google Fonts 外链在受限网络下可能失败，回退栈已就位。
-- 本轮未重新跑 `tools/verify_levels.py`（关卡数据逐字节未改）。
+- `tools/verify_levels.py` 已改读 `src/game/levels.ts`，并修正末关（数组最后一项 `}` 后无逗号）漏检的正则，19/19 关全部通过；帆船 / 群山连通分量=2 属关卡设计，校验器只报告不判错。

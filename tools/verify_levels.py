@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""七巧板关卡几何校验器 — 直接解析 public/game/js/levels.js (单一数据源)
+"""七巧板关卡几何校验器 — 直接解析 src/game/levels.ts (单一数据源)
 验证每个关卡:
   1. 每个多边形确实是对应拼板形状(边长/角度)
   2. 任意两块拼板不重叠(线段相交 + 网格采样双重检验)
@@ -7,14 +7,15 @@
   4. 连通性报告
 """
 import math, itertools, re, json
+from pathlib import Path
 
 SQ2 = math.sqrt(2.0)
-LEVELS_PATH = '/home/z/my-project/public/game/js/levels.js'
+LEVELS_PATH = Path(__file__).resolve().parent.parent / 'src' / 'game' / 'levels.ts'
 
 def load_levels():
     src = open(LEVELS_PATH, encoding='utf-8').read()
     levels = []
-    for m in re.finditer(r"id:\s*'([^']+)',\s*title:\s*'([^']+)'.*?pieces:\s*\[(.*?)\],\s*\},", src, re.S):
+    for m in re.finditer(r"id:\s*'([^']+)',\s*title:\s*'([^']+)'.*?pieces:\s*\[(.*?)\]\s*,?\s*\}\s*,?", src, re.S):
         lid, title, body = m.group(1), m.group(2), m.group(3)
         pieces = []
         for pm in re.finditer(r"\['(\w+)'\s*,\s*", body):
@@ -160,6 +161,6 @@ def validateLevel(lid, title, pieces):
     return ok
 
 levels = load_levels()
-print(f"从 levels.js 解析到 {len(levels)} 个关卡\n")
+print(f"从 levels.ts 解析到 {len(levels)} 个关卡\n")
 ok = all([validateLevel(*lv) for lv in levels])
 print("\n===", "全部关卡通过" if ok else "存在失败关卡!", "===")

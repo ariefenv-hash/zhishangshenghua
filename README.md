@@ -44,4 +44,4 @@ push 到 `main` 触发 `.github/workflows/deploy-pages.yml`：Node 22 → `npm c
 
 - Google Fonts 外链在受限网络下可能失败，`base.css` 有 `Kaiti SC` / `Songti SC` 本地楷宋兜底。
 - 无 iOS Safari / Firefox 真内核实测；`fx.ts` 的 `feDropShadow` 与 `getScreenCTM` 按其标准能力接线。
-- 关卡数据经原仓库 `verify_levels.py` 几何校验；本轮未重新逐关跑该脚本（数据逐字节未改）。
+- 关卡数据经 `tools/verify_levels.py` 逐关几何校验：**19/19 通过**（含此前被正则漏检的末关「猎豹」）；该工具已改为直接读 `src/game/levels.ts`。
